@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>API Test - Diagnosa Error</title>
+    <style>
+        body { font-family: monospace; background: #1e1e1e; color: #d4d4d4; padding: 20px; }
+        h2 { color: #6366f1; }
+        button { background: #6366f1; color: white; border: none; padding: 12px 24px; 
+                 border-radius: 6px; cursor: pointer; font-size: 16px; margin: 8px 4px; }
+        button:hover { background: #4f46e5; }
+        #log { background: #0a0e1a; border: 1px solid #334; padding: 16px; 
+               border-radius: 8px; margin-top: 16px; min-height: 200px; 
+               white-space: pre-wrap; font-size: 13px; line-height: 1.6; }
+        .ok    { color: #10b981; }
+        .err   { color: #ef4444; }
+        .warn  { color: #f59e0b; }
+        .info  { color: #60a5fa; }
+        .dim   { color: #6b7280; }
+    </style>
+</head>
+<body>
+    <h2>🔍 API Diagnostic Tool</h2>
+    <p>Klik tombol di bawah untuk mendiagnosa masalah API key Anda.</p>
+
+    <button onclick="runTest1()">Test 1: x-goog-api-key header</button>
+    <button onclick="runTest2()">Test 2: ?key= param</button>
+    <button onclick="runTest3()">Test 3: Bearer token</button>
+    <button onclick="clearLog()">🗑 Clear Log</button>
+
+    <div id="log">Klik salah satu tombol test di atas...\n</div>
+
+    <script>
+        const API_KEY = 'AQ.Ab8RN6IkXtv9-0EnXQsmhv5icAoQ2SArFJ_7nj_JjlxVz-L6Wg';
+        const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+        
+        const SIMPLE_BODY = JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'Say hello in one word' }] }]
+        });
+
+        function log(msg, type = '') {
+            const el = document.getElementById('log');
+            const ts = new Date().toLocaleTimeString('id-ID');
+            const cls = type ? ` class="${type}"` : '';
+            el.innerHTML += `<span${cls}>[${ts}] ${msg}</span>\n`;
+            el.scrollTop = el.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+
+        async function runTest(label, url, headers) {
+            log(`\n━━━ ${label} ━━━`, 'info');
+            log(`URL: ${url.replace(API_KEY, 'AQ.***')}`, 'dim');
+            log(`Headers: ${JSON.stringify(Object.keys(headers))}`, 'dim');
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...headers },
+                    body: SIMPLE_BODY
+                });
+
+                log(`HTTP Status: ${res.status} ${res.statusText}`, res.ok ? 'ok' : 'err');
+
+                const text = await res.text();
+                let data;
+                try { data = JSON.parse(text); } catch { data = null; }
+
+                if (res.ok && data) {
+                    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (reply) {
+                        log(`✅ SUCCESS! Response: "${reply}"`, 'ok');
+                        log(`\n🎉 ${label} BERHASIL! Gunakan method ini.`, 'ok');
+                    } else {
+                        log(`⚠ OK tapi response kosong: ${text.substring(0, 300)}`, 'warn');
+                    }
+                } else if (!res.ok) {
+                    const errMsg = data?.error?.message || text.substring(0, 400);
+                    const errCode = data?.error?.code || res.status;
+                    const errStatus = data?.error?.status || '';
+                    log(`❌ Error ${errCode} ${errStatus}: ${errMsg}`, 'err');
+
+                    // Diagnosa khusus
+                    if (res.status === 401 || errMsg.includes('API_KEY_INVALID')) {
+                        log(`\n⚠️  DIAGNOSA: API Key tidak valid atau sudah expired!`, 'warn');
+                        log(`   → Buat API key baru di: https://aistudio.google.com/app/apikey`, 'warn');
+                    } else if (res.status === 403) {
+                        log(`\n⚠️  DIAGNOSA: API Key tidak punya akses ke model ini.`, 'warn');
+                        log(`   → Pastikan Generative Language API sudah diaktifkan.`, 'warn');
+                    } else if (res.status === 400) {
+                        log(`\n⚠️  DIAGNOSA: Format request salah.`, 'warn');
+                        log(`   Raw response: ${text.substring(0, 500)}`, 'dim');
+                    }
+                }
+            } catch (fetchErr) {
+                log(`❌ Fetch Error: ${fetchErr.message}`, 'err');
+                if (fetchErr.message.includes('Failed to fetch')) {
+                    log(`\n⚠️  DIAGNOSA: Koneksi gagal. Kemungkinan:`, 'warn');
+                    log(`   1. Tidak ada koneksi internet`, 'warn');
+                    log(`   2. CORS blocked (coba buka via server, bukan file://)`, 'warn');
+                }
+            }
+        }
+
+        async function runTest1() {
+            await runTest(
+                'Test 1: x-goog-api-key header',
+                BASE_URL,
+                { 'x-goog-api-key': API_KEY }
+            );
+        }
+
+        async function runTest2() {
+            await runTest(
+                'Test 2: ?key= param',
+                `${BASE_URL}?key=${API_KEY}`,
+                {}
+            );
+        }
+
+        async function runTest3() {
+            await runTest(
+                'Test 3: Bearer Authorization',
+                BASE_URL,
+                { 'Authorization': `Bearer ${API_KEY}` }
+            );
+        }
+
+        // Auto-run test 1 saat halaman dibuka
+        window.addEventListener('load', () => {
+            log('Halaman diagnostic dibuka. Klik tombol test untuk mulai.', 'info');
+            log(`API Key: ${API_KEY.substring(0, 8)}...${API_KEY.substring(API_KEY.length - 4)}`, 'dim');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Universal Chatbot</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+
+        <!-- ═══ HEADER ═══ -->
+        <header class="chat-header">
+            <div class="header-content">
+                <h1>AI Universal Chatbot</h1>
+                <p class="subtitle">Powered by AI API STUDIO  · Tanya apa saja tanpa batas</p>
+            </div>
+            <button id="clearBtn" class="clear-btn" title="Hapus percakapan">Clear</button>
+        </header>
+
+        <!-- ═══ MAIN LAYOUT ═══ -->
+        <div class="chat-wrapper">
+
+            <!-- ═══ SIDEBAR ═══ -->
+            <aside class="sidebar">
+                <div class="sidebar-card">
+                    <h3>Fitur Chatbot</h3>
+                    <ul>
+                        <li>Semua topik tanpa batas</li>
+                        <li>Bahasa Indonesia & Inggris</li>
+                        
+                    </ul>
+                </div>
+
+                <div class="sidebar-card">
+                    <h3>Coba Tanya</h3>
+                    <div class="quick-tips">
+                        <button class="tip-btn" onclick="sendMessage('Apa itu machine learning dan bagaimana cara kerjanya?')">
+                            Machine Learning
+                        </button>
+ 
+                    </div>
+                </div>
+
+                <div class="sidebar-card info-card">
+                    <h3>ℹInfo Bot</h3>
+                    <p><strong>Model:</strong> Gemini 2.5 Flash</p>
+                    <p><strong>Auth:</strong> x-goog-api-key</p>
+                    <p><strong>Bahasa:</strong> Indonesia / English</p>
+                    <p><strong>Topik:</strong> Universal (semua)</p>
+                    <p><strong>Versi:</strong> 8.0</p>
+                </div>
+            </aside>
+
+            <!-- ═══ CHAT AREA ═══ -->
+            <main class="chat-container">
+
+                <!-- Messages — welcome message di-render oleh JS saat clear,
+                     tapi kita sediakan markup awal di sini juga -->
+                <div id="chatMessages" class="chat-messages">
+                    <div class="message-group">
+                        <div class="message bot-message">
+                            <div class="message-content">
+                                <p>Halo! Saya <strong>AI Universal Chatbot</strong>, siap membantu Anda.</p>
+                                <p>Tanya apa saja — tidak ada batasan topik:</p>
+                                <ul>
+                                    <li>--> Teknologi &amp; Programming</li>
+                                    <li>--> Pendidikan &amp; Sains</li>
+                                    <li>--> Bisnis &amp; Karir</li>
+                                    <li>--> Kesehatan &amp; Gaya Hidup</li>
+                                    <li>--> Seni, Musik &amp; Hiburan</li>
+                                    <li>--> AI &amp; Machine Learning</li>
+                                    <li>Dan <strong>topik apapun</strong> lainnya!</li>
+                                </ul>
+                                <p>Silakan mulai bertanya</p>
+                            </div>
+                            <span class="message-time">Baru saja</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading indicator — ID harus "loadingIndicator" -->
+                <div id="loadingIndicator" class="loading-indicator hidden">
+                    <div class="spinner"></div>
+                    <span>Sedang memproses jawaban...</span>
+                </div>
+
+                <!-- Input area -->
+                <div class="chat-input-area">
+                    <form id="chatForm">
+                        <div class="input-wrapper">
+                            <input
+                                type="text"
+                                id="messageInput"
+                                placeholder="Ketik pertanyaan apa saja..."
+                                autocomplete="off"
+                                maxlength="2000"
+                            >
+                            <!-- ID harus "sendBtn" agar script.js bisa disable saat loading -->
+                            <button type="submit" id="sendBtn" class="send-btn" title="Kirim">
+                                <span class="send-label">Kirim</span>
+                                <span class="send-icon">➤</span>
+                            </button>
+                        </div>
+                        <div class="input-info">
+                            <small>Enter untuk kirim · Shift+Enter untuk baris baru</small>
+                        </div>
+                    </form>
+                </div>
+
+            </main>
+        </div>
+
+        <!-- ═══ FOOTER ═══ -->
+        <footer class="chat-footer">
+            <p>© 2026 AI Universal Chatbot · Hacktiv8 Final Project</p>
+            <div class="footer-info">
+                <span>AI GEMINI STUDIO</span>
+                <span>·</span>
+                <span>Client-Side</span>
+                <span>·</span>
+                <!-- ID harus "apiStatus" agar script.js bisa update status -->
+                <span id="apiStatus" class="api-status">🟢 Ready</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ═══ ERROR MODAL — ID: errorModal, errorMessage ═══ -->
+    <div id="errorModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>⚠️ Terjadi Error</h2>
+            <p id="errorMessage">Terjadi kesalahan.</p>
+            <button onclick="closeError()" class="modal-btn">Tutup</button>
+        </div>
+    </div>
+
+    <!-- ═══ INFO MODAL — ID: infoModal, infoMessage ═══ -->
+    <div id="infoModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>ℹ️ Info</h2>
+            <p id="infoMessage"></p>
+            <button onclick="closeInfo()" class="modal-btn">Tutup</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

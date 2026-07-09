@@ -1,0 +1,49 @@
+{
+  "name": "ai-productivity-chatbot",
+  "version": "1.0.0",
+  "description": "Personal Productivity Assistant Chatbot dengan AI Gemini 3.5 Flash",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000 --directory .",
+    "dev": "python -m http.server 8000 --directory ."
+  },
+  "keywords": [
+    "chatbot",
+    "ai",
+    "gemini",
+    "productivity",
+    "assistant"
+  ],
+  "author": "Taufik Hidayat",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/chatbot-ai"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "features": {
+    "apiIntegration": "Google Generative AI (Vertex AI Format)",
+    "model": "gemini-2.5-flash",
+    "language": "Indonesian",
+    "domain": "Productivity & Time Management",
+    "capabilities": [
+      "Task Management",
+      "Time Management",
+      "Goal Setting",
+      "Productivity Tips",
+      "Motivation Support",
+      "Focus Assistance"
+    ],
+    "parameters": {
+      "temperature": 0.7,
+      "maxTokens": 1000,
+      "topP": 0.95,
+      "topK": 40,
+      "safetySettings": "BLOCK_NONE"
+    }
+  }
+}
